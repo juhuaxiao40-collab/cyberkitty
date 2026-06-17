@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/dialog_bg"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvDialogMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="爸爸，眼睛累不累呀？"
+        android:textSize="18sp"
+        android:textColor="@color/dark_brown"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:layout_marginBottom="20dp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnRest"
+            style="@style/PixelButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/rest_2min"
+            android:textSize="14sp"
+            android:layout_marginEnd="12dp" />
+
+        <Button
+            android:id="@+id/btnContinue"
+            style="@style/PixelButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/continue_10min"
+            android:textSize="14sp"
+            android:backgroundTint="@color/pink_light" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnNoRemindToday"
+        style="@style/PixelButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/no_remind_today"
+        android:textSize="12sp"
+        android:backgroundTint="@color/transparent"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>

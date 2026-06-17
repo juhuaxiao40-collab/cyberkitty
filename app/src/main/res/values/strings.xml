@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">赛博小猫</string>
+    <string name="welcome_title">爸，这是我送你的小猫。</string>
+    <string name="welcome_message">她不会管你。\n不会催你。\n不会监督你。\n\n只是想在你看手机的时候，\n一直陪着你。</string>
+    <string name="btn_start">让小猫住进手机</string>
+    <string name="permission_overlay_title">需要悬浮窗权限</string>
+    <string name="permission_overlay_desc">小猫需要显示在屏幕上才能陪伴你</string>
+    <string name="permission_usage_title">需要使用情况访问权限</string>
+    <string name="permission_usage_desc">用来判断是否连续看手机太久</string>
+    <string name="btn_grant">授予权限</string>
+    <string name="today_company">今日陪伴</string>
+    <string name="today_touch">今日摸摸</string>
+    <string name="today_chat">今日聊天</string>
+    <string name="btn_touch_cat">摸摸小猫</string>
+    <string name="btn_drink_water">我喝水了</string>
+    <string name="btn_stand_up">我站起来啦</string>
+    <string name="btn_no_remind_today">今天不提醒</string>
+    <string name="rest_2min">我休息一下</string>
+    <string name="continue_10min">再看10分钟</string>
+    <string name="no_remind_today">今天别提醒我</string>
+    <string name="notification_channel_name">小猫陪伴</string>
+    <string name="notification_channel_desc">显示小猫的陪伴通知</string>
+    <string name="notification_title">小猫在陪伴中</string>
+    <string name="notification_desc">点击打开主界面</string>
+</resources>

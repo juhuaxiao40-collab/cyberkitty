@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.CyberKitty" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pink_primary</item>
+        <item name="colorPrimaryVariant">@color/pink_accent</item>
+        <item name="colorOnPrimary">@color/dark_brown</item>
+        <item name="colorSecondary">@color/pink_light</item>
+        <item name="colorSecondaryVariant">@color/pink_lightest</item>
+        <item name="colorOnSecondary">@color/dark_brown</item>
+        <item name="android:statusBarColor">@color/pink_primary</item>
+        <item name="android:navigationBarColor">@color/pink_primary</item>
+        <item name="android:windowBackground">@color/pink_lightest</item>
+    </style>
+
+    <style name="PixelButton" parent="Widget.MaterialComponents.Button">
+        <item name="android:textColor">@color/dark_brown</item>
+        <item name="backgroundTint">@color/pink_primary</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+</resources>
