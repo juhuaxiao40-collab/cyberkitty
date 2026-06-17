@@ -1,106 +1,123 @@
 package com.cyberkitty.dad
 
-import android.app.AlertDialog
-import android.content.BroadcastReceiver
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.view.LayoutInflater
-import android.widget.Button
-import android.widget.TextView
+import androidx.core.app.NotificationCompat
 
 class ReminderManager(
     private val context: Context,
     private val petStateManager: PetStateManager
 ) {
 
+    private val replyRepository = ReplyRepository(context)
+    private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
     companion object {
-        const val ACTION_SHOW_SPEECH = "com.cyberkitty.dad.SHOW_SPEECH"
-        const val EXTRA_MESSAGE = "message"
+        private const val CHANNEL_ID = "cat_reminder"
+        private const val NOTIFICATION_ID_REST = 1001
+        private const val NOTIFICATION_ID_WATER = 1002
+        private const val NOTIFICATION_ID_SLEEP = 1003
     }
 
-    private val replyRepository = ReplyRepository(context)
+    init {
+        createNotificationChannel()
+    }
+
+    private fun createNotificationChannel() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            try {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "小猫提醒",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "小猫的温暖提醒"
+                    enableVibration(true)
+                }
+                notificationManager.createNotificationChannel(channel)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 
     fun showRestReminder() {
         if (petStateManager.isNoRemindToday()) return
 
-        val reply = replyRepository.getRestReply()
-        sendSpeechBroadcast(reply)
-
-        showReminderDialog(
-            message = reply,
-            onRest = {
-                petStateManager.incrementRemindCount()
-            },
-            onContinue = {
-            },
-            onNoRemindToday = {
-                petStateManager.setNoRemindToday(true)
-            }
-        )
+        try {
+            val reply = replyRepository.getRestReply()
+            showNotification(
+                id = NOTIFICATION_ID_REST,
+                title = "小猫想对你说",
+                message = reply
+            )
+            petStateManager.incrementRemindCount()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun showWaterReminder() {
         if (petStateManager.isNoRemindToday()) return
 
-        val reply = replyRepository.getWaterReply()
-        sendSpeechBroadcast(reply)
-        petStateManager.incrementRemindCount()
+        try {
+            val reply = replyRepository.getWaterReply()
+            showNotification(
+                id = NOTIFICATION_ID_WATER,
+                title = "小猫想对你说",
+                message = reply
+            )
+            petStateManager.incrementRemindCount()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun showSleepReminder() {
         if (petStateManager.isNoRemindToday()) return
 
-        val reply = replyRepository.getSleepReply()
-        sendSpeechBroadcast(reply)
-        petStateManager.incrementRemindCount()
+        try {
+            val reply = replyRepository.getSleepReply()
+            showNotification(
+                id = NOTIFICATION_ID_SLEEP,
+                title = "小猫想对你说",
+                message = reply
+            )
+            petStateManager.incrementRemindCount()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
-    private fun sendSpeechBroadcast(message: String) {
-        val intent = Intent(ACTION_SHOW_SPEECH).apply {
-            putExtra(EXTRA_MESSAGE, message)
+    private fun showNotification(id: Int, title: String, message: String) {
+        try {
+            val intent = Intent(context, HomeActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                id,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.cat_happy)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .setVibrate(longArrayOf(0, 300, 200, 300))
+                .build()
+
+            notificationManager.notify(id, notification)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-        context.sendBroadcast(intent)
-    }
-
-    private fun showReminderDialog(
-        message: String,
-        onRest: () -> Unit,
-        onContinue: () -> Unit,
-        onNoRemindToday: () -> Unit
-    ) {
-        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_reminder, null)
-        val tvMessage = dialogView.findViewById<TextView>(R.id.tvDialogMessage)
-        val btnRest = dialogView.findViewById<Button>(R.id.btnRest)
-        val btnContinue = dialogView.findViewById<Button>(R.id.btnContinue)
-        val btnNoRemindToday = dialogView.findViewById<Button>(R.id.btnNoRemindToday)
-
-        tvMessage.text = message
-
-        val dialog = AlertDialog.Builder(context)
-            .setView(dialogView)
-            .setCancelable(true)
-            .create()
-
-        btnRest.setOnClickListener {
-            onRest()
-            dialog.dismiss()
-        }
-
-        btnContinue.setOnClickListener {
-            onContinue()
-            dialog.dismiss()
-        }
-
-        btnNoRemindToday.setOnClickListener {
-            onNoRemindToday()
-            dialog.dismiss()
-        }
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            dialog.window?.setType(android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
-        }
-
-        dialog.show()
     }
 }

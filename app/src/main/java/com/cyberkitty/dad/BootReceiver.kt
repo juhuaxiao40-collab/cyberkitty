@@ -8,8 +8,8 @@ import android.os.Build
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            if (PermissionHelper.checkOverlayPermission(context)) {
-                val serviceIntent = Intent(context, FloatingCatService::class.java)
+            if (PermissionHelper.checkUsageStatsPermission(context)) {
+                val serviceIntent = Intent(context, UsageMonitorService::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(serviceIntent)
                 } else {

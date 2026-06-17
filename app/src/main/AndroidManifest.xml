@@ -2,9 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
@@ -34,16 +32,9 @@
             android:theme="@style/Theme.CyberKitty" />
 
         <service
-            android:name=".FloatingCatService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="systemExempted" />
-
-        <service
             android:name=".UsageMonitorService"
             android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="systemExempted" />
+            android:exported="false" />
 
         <receiver
             android:name=".BootReceiver"

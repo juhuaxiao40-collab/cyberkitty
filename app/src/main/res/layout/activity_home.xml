@@ -20,39 +20,45 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <ImageView
-        android:id="@+id/ivCatDisplay"
-        android:layout_width="180dp"
-        android:layout_height="180dp"
-        android:src="@drawable/cat_happy"
-        android:contentDescription="小猫"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tvHeader"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <TextView
         android:id="@+id/tvCatStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="小猫状态：陪伴中 🐱"
+        android:text="小猫状态：精神满满 😊"
         android:textSize="14sp"
         android:textColor="@color/dark_brown"
         android:fontFamily="monospace"
         android:layout_marginTop="8dp"
-        app:layout_constraintTop_toBottomOf="@id/ivCatDisplay"
+        app:layout_constraintTop_toBottomOf="@id/tvHeader"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <Button
-        android:id="@+id/btnToggleCat"
-        style="@style/PixelButton"
+    <ImageView
+        android:id="@+id/ivCatDisplay"
         android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:text="隐藏小猫"
-        android:textSize="16sp"
-        android:layout_marginTop="8dp"
+        android:layout_height="200dp"
+        android:src="@drawable/cat_normal"
+        android:contentDescription="小猫"
+        android:layout_marginTop="16dp"
+        android:clickable="true"
+        android:focusable="true"
         app:layout_constraintTop_toBottomOf="@id/tvCatStatus"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/tvCatSpeech"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="16sp"
+        android:textColor="@color/dark_brown"
+        android:fontFamily="monospace"
+        android:background="@drawable/speech_bubble_bg"
+        android:padding="12dp"
+        android:maxWidth="250dp"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/ivCatDisplay"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -62,8 +68,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/btnToggleCat"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toBottomOf="@id/tvCatSpeech"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -102,7 +108,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="24dp"
         app:layout_constraintTop_toBottomOf="@id/layoutStats"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

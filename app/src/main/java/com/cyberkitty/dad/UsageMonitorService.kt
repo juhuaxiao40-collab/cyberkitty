@@ -2,8 +2,8 @@ package com.cyberkitty.dad
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
-import android.app.usage.UsageStats
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -23,95 +23,143 @@ class UsageMonitorService : Service() {
 
     private val checkRunnable = object : Runnable {
         override fun run() {
-            checkScreenUsage()
-            checkWaterReminder()
-            checkSleepReminder()
+            try {
+                checkScreenUsage()
+                checkWaterReminder()
+                checkSleepReminder()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
             handler.postDelayed(this, 60000)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        petStateManager = PetStateManager(this)
-        reminderManager = ReminderManager(this, petStateManager)
-        lastCheckTime = System.currentTimeMillis()
+        try {
+            petStateManager = PetStateManager(this)
+            reminderManager = ReminderManager(this, petStateManager)
+            lastCheckTime = System.currentTimeMillis()
 
-        createNotificationChannel()
-        startForeground(2, createNotification())
+            createNotificationChannel()
+            startForeground(2, createNotification())
 
-        handler.post(checkRunnable)
+            handler.post(checkRunnable)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopSelf()
+        }
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                "monitor_service",
-                "使用监控",
-                NotificationManager.IMPORTANCE_MIN
-            ).apply {
-                description = "监控手机使用时间"
+            try {
+                val channel = NotificationChannel(
+                    "monitor_service",
+                    "使用监控",
+                    NotificationManager.IMPORTANCE_MIN
+                ).apply {
+                    description = "监控手机使用时间"
+                }
+                val manager = getSystemService(NotificationManager::class.java)
+                manager?.createNotificationChannel(channel)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
         }
     }
 
-    private fun createNotification() = NotificationCompat.Builder(this, "monitor_service")
-        .setContentTitle("赛博小猫")
-        .setContentText("正在守护你的使用时间")
-        .setSmallIcon(R.drawable.cat_normal)
-        .setOngoing(true)
-        .build()
+    private fun createNotification(): android.app.Notification {
+        return try {
+            val intent = Intent(this, HomeActivity::class.java)
+            val pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+
+            NotificationCompat.Builder(this, "monitor_service")
+                .setContentTitle("赛博小猫")
+                .setContentText("正在陪伴你")
+                .setSmallIcon(R.drawable.cat_normal)
+                .setContentIntent(pendingIntent)
+                .setOngoing(true)
+                .build()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            NotificationCompat.Builder(this, "monitor_service")
+                .setContentTitle("赛博小猫")
+                .setContentText("正在陪伴你")
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setOngoing(true)
+                .build()
+        }
+    }
 
     private fun checkScreenUsage() {
         if (petStateManager.isNoRemindToday()) return
 
-        val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val currentTime = System.currentTimeMillis()
-        val queryStart = currentTime - 60000
+        try {
+            val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+            if (usageStatsManager == null) return
 
-        val usageStats = usageStatsManager.queryUsageStats(
-            UsageStatsManager.INTERVAL_BEST,
-            queryStart,
-            currentTime
-        )
+            val currentTime = System.currentTimeMillis()
+            val queryStart = currentTime - 60000
 
-        var totalTime = 0L
-        usageStats?.forEach { stat ->
-            totalTime += stat.totalTimeInForeground
+            val usageStats = usageStatsManager.queryUsageStats(
+                UsageStatsManager.INTERVAL_BEST,
+                queryStart,
+                currentTime
+            )
+
+            var totalTime = 0L
+            usageStats?.forEach { stat ->
+                totalTime += stat.totalTimeInForeground
+            }
+
+            if (totalTime > 0) {
+                screenOnTime += totalTime
+            }
+
+            if (screenOnTime >= 45 * 60 * 1000) {
+                reminderManager.showRestReminder()
+                screenOnTime = 0
+            }
+
+            lastCheckTime = currentTime
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-
-        if (totalTime > 0) {
-            screenOnTime += totalTime
-        }
-
-        if (screenOnTime >= 45 * 60 * 1000) {
-            reminderManager.showRestReminder()
-            screenOnTime = 0
-        }
-
-        lastCheckTime = currentTime
     }
 
     private fun checkWaterReminder() {
-        val currentTime = System.currentTimeMillis()
-        val lastRemind = petStateManager.getLastWaterRemindTime()
+        try {
+            val currentTime = System.currentTimeMillis()
+            val lastRemind = petStateManager.getLastWaterRemindTime()
 
-        if (currentTime - lastRemind >= 3 * 60 * 60 * 1000) {
-            reminderManager.showWaterReminder()
-            petStateManager.setLastWaterRemindTime(currentTime)
+            if (currentTime - lastRemind >= 3 * 60 * 60 * 1000) {
+                reminderManager.showWaterReminder()
+                petStateManager.setLastWaterRemindTime(currentTime)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
     private fun checkSleepReminder() {
-        val currentTime = System.currentTimeMillis()
-        val lastRemind = petStateManager.getLastSleepRemindTime()
-        val calendar = java.util.Calendar.getInstance()
-        val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+        try {
+            val currentTime = System.currentTimeMillis()
+            val lastRemind = petStateManager.getLastSleepRemindTime()
+            val calendar = java.util.Calendar.getInstance()
+            val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
 
-        if (hour == 23 && currentTime - lastRemind >= 24 * 60 * 60 * 1000) {
-            reminderManager.showSleepReminder()
-            petStateManager.setLastSleepRemindTime(currentTime)
+            if (hour == 23 && currentTime - lastRemind >= 24 * 60 * 60 * 1000) {
+                reminderManager.showSleepReminder()
+                petStateManager.setLastSleepRemindTime(currentTime)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -119,10 +167,18 @@ class UsageMonitorService : Service() {
         screenOnTime = 0
     }
 
+    fun getScreenOnTimeMinutes(): Int {
+        return (screenOnTime / 60000).toInt()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
         super.onDestroy()
-        handler.removeCallbacks(checkRunnable)
+        try {
+            handler.removeCallbacks(checkRunnable)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }
