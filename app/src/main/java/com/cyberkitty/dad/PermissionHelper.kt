@@ -1,13 +1,17 @@
 package com.cyberkitty.dad
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.app.AppOpsManager
 import android.os.Build
 import android.os.Process
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 object PermissionHelper {
 
@@ -54,5 +58,28 @@ object PermissionHelper {
     fun requestUsageStatsPermission(activity: Activity) {
         val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         activity.startActivity(intent)
+    }
+
+    fun checkNotificationPermission(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    fun requestNotificationPermissionIfNeeded(activity: Activity, requestCode: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !checkNotificationPermission(activity)
+        ) {
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                requestCode
+            )
+        }
     }
 }

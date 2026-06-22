@@ -19,8 +19,8 @@
     <string name="rest_2min">我休息一下</string>
     <string name="continue_10min">再看10分钟</string>
     <string name="no_remind_today">今天别提醒我</string>
-    <string name="notification_channel_name">小猫陪伴</string>
-    <string name="notification_channel_desc">显示小猫的陪伴通知</string>
-    <string name="notification_title">小猫在陪伴中</string>
-    <string name="notification_desc">点击打开主界面</string>
+    <string name="notification_channel_name">赛博小猫</string>
+    <string name="notification_channel_desc">来自小猫的问候</string>
+    <string name="notification_title">小猫住在手机里</string>
+    <string name="notification_desc">点击看看小猫今天在做什么</string>
 </resources>

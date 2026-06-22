@@ -25,6 +25,7 @@ class UsageMonitorService : Service() {
         override fun run() {
             try {
                 checkScreenUsage()
+                checkProactiveNotifications()
                 checkWaterReminder()
                 checkSleepReminder()
             } catch (e: Exception) {
@@ -56,10 +57,10 @@ class UsageMonitorService : Service() {
             try {
                 val channel = NotificationChannel(
                     "monitor_service",
-                    "使用监控",
+                    "小猫常驻",
                     NotificationManager.IMPORTANCE_MIN
                 ).apply {
-                    description = "监控手机使用时间"
+                    description = "让小猫可以偶尔来找爸爸"
                 }
                 val manager = getSystemService(NotificationManager::class.java)
                 manager?.createNotificationChannel(channel)
@@ -81,7 +82,7 @@ class UsageMonitorService : Service() {
 
             NotificationCompat.Builder(this, "monitor_service")
                 .setContentTitle("赛博小猫")
-                .setContentText("正在陪伴你")
+                .setContentText("小猫住在手机里")
                 .setSmallIcon(R.drawable.cat_normal)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)
@@ -90,7 +91,7 @@ class UsageMonitorService : Service() {
             e.printStackTrace()
             NotificationCompat.Builder(this, "monitor_service")
                 .setContentTitle("赛博小猫")
-                .setContentText("正在陪伴你")
+                .setContentText("小猫住在手机里")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setOngoing(true)
                 .build()
@@ -123,8 +124,10 @@ class UsageMonitorService : Service() {
             }
 
             if (screenOnTime >= 45 * 60 * 1000) {
-                reminderManager.showRestReminder()
-                screenOnTime = 0
+                val sent = reminderManager.showRestReminder()
+                if (sent || !petStateManager.canSendNotificationToday()) {
+                    screenOnTime = 0
+                }
             }
 
             lastCheckTime = currentTime
@@ -133,14 +136,52 @@ class UsageMonitorService : Service() {
         }
     }
 
-    private fun checkWaterReminder() {
+    private fun checkProactiveNotifications() {
+        if (petStateManager.isNoRemindToday()) return
+
         try {
             val currentTime = System.currentTimeMillis()
-            val lastRemind = petStateManager.getLastWaterRemindTime()
+            val dueSlot = petStateManager.getDueProactiveSlot(currentTime) ?: return
 
-            if (currentTime - lastRemind >= 3 * 60 * 60 * 1000) {
-                reminderManager.showWaterReminder()
-                petStateManager.setLastWaterRemindTime(currentTime)
+            if (!petStateManager.canSendNotificationToday()) {
+                petStateManager.markProactiveSlotSent(dueSlot)
+                return
+            }
+
+            val lastNotificationTime = petStateManager.getLastNotificationTime()
+            if (currentTime - lastNotificationTime < 60 * 60 * 1000) return
+
+            val calendar = java.util.Calendar.getInstance()
+            val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+            val lastOpenTime = petStateManager.getLastAppOpenTime()
+            val isMissingDaddy = lastOpenTime > 0 &&
+                currentTime - lastOpenTime >= 12 * 60 * 60 * 1000
+
+            if (reminderManager.showProactiveReminder(isMissingDaddy, hour)) {
+                petStateManager.markProactiveSlotSent(dueSlot)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun checkWaterReminder() {
+        if (petStateManager.isNoRemindToday()) return
+
+        try {
+            val currentTime = System.currentTimeMillis()
+            val nextRemind = petStateManager.getNextWaterRemindTime()
+
+            if (nextRemind == 0L) {
+                petStateManager.scheduleNextWaterRemindTime(currentTime)
+                return
+            }
+
+            if (currentTime >= nextRemind) {
+                if (reminderManager.showWaterReminder()) {
+                    petStateManager.setLastWaterRemindTime(currentTime)
+                }
+                petStateManager.scheduleNextWaterRemindTime(currentTime)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -155,8 +196,10 @@ class UsageMonitorService : Service() {
             val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
 
             if (hour == 23 && currentTime - lastRemind >= 24 * 60 * 60 * 1000) {
-                reminderManager.showSleepReminder()
-                petStateManager.setLastSleepRemindTime(currentTime)
+                val sent = reminderManager.showSleepReminder()
+                if (sent || !petStateManager.canSendNotificationToday()) {
+                    petStateManager.setLastSleepRemindTime(currentTime)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()

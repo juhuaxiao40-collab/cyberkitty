@@ -8,12 +8,24 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
+    private var returnedFromUsageSettings = false
+
+    companion object {
+        private const val REQUEST_POST_NOTIFICATIONS = 3001
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         try {
+            PermissionHelper.requestNotificationPermissionIfNeeded(
+                this,
+                REQUEST_POST_NOTIFICATIONS
+            )
+
             // 检查使用情况权限
             if (!PermissionHelper.checkUsageStatsPermission(this)) {
+                startMonitorService()
                 showPermissionDialog()
             } else {
                 startMonitorService()
@@ -30,11 +42,13 @@ class MainActivity : AppCompatActivity() {
         try {
             AlertDialog.Builder(this)
                 .setTitle("需要权限")
-                .setMessage("小猫需要「使用情况访问权限」来监控使用时长，以便在合适的时候提醒你休息哦～")
+                .setMessage("小猫需要「使用情况访问权限」来判断爸爸是不是看手机看久了，好在合适的时候轻轻来找你～")
                 .setPositiveButton("去设置") { _, _ ->
+                    returnedFromUsageSettings = true
                     PermissionHelper.requestUsageStatsPermission(this)
                 }
                 .setNegativeButton("稍后") { _, _ ->
+                    startMonitorService()
                     navigateToHome()
                 }
                 .setCancelable(false)
@@ -49,7 +63,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         try {
             // 从设置返回后检查权限
-            if (PermissionHelper.checkUsageStatsPermission(this)) {
+            if (PermissionHelper.checkUsageStatsPermission(this) || returnedFromUsageSettings) {
                 startMonitorService()
                 navigateToHome()
             }
